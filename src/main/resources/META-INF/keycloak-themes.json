@@ -1,7 +1,7 @@
 {
     "themes": [{
         "name": "askchief",
-        "types": [ "login" ]
+        "types": [ "login", "email" ]
     }, {
         "name": "askchief-restricted",
         "types": [ "login" ]
