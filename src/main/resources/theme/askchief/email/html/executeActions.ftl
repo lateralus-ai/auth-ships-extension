@@ -95,7 +95,8 @@
               </tr>
             </table>
             <p style="${pStyle}"><#if isInvite>${msg("askchiefInviteExpiry", expiry)}<#else>${msg("askchiefActionsExpiry", expiry)}</#if></p>
-            <p style="${smallStyle}">${msg("askchiefActionsLinkFallback")}<br><a href="${link}" target="_blank" style="color:#1a1a1a;word-break:break-all;">${link}</a></p>
+            <p style="${smallStyle}">${msg("askchiefActionsLinkFallback")}</p>
+            <p style="margin:0 0 12px 0;padding:8px 10px;background-color:#f4f2ea;border-radius:4px;font-family:${font};font-size:11px;line-height:15px;color:#6b6a66;word-break:break-all;"><a href="${link}" target="_blank" style="color:#6b6a66;text-decoration:underline;word-break:break-all;">${link}</a></p>
             <p style="${smallStyle}"><#if isInvite>${msg("askchiefInviteUnexpected")}<#else>${msg("askchiefAccountUnexpected")}</#if></p>
             <p style="margin:24px 0 0 0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;">${msg("askchiefActionsSignOff")}</p>
           </td>
