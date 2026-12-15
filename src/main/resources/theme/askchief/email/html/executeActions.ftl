@@ -8,7 +8,11 @@
   Two variants (see messages_en.properties):
   - INVITE when the user has the askchief_invite_company attribute (the AskChief
     app sets it to the company name when it invites a new company's admin) AND
-    the only action asked for is UPDATE_PASSWORD;
+    the only action asked for is UPDATE_PASSWORD. A team member the admin added
+    during onboarding also carries askchief_invite_role = "member" and, when
+    known, askchief_invited_by (the admin's name): they get the MEMBER wording
+    of the intro and next steps ("<who> has added you to <company>") instead of
+    "set up <company>";
   - NEUTRAL otherwise, so an email sent from the Keycloak console never says
     "welcome".
 
@@ -23,10 +27,16 @@
 <#assign inviteCompany = ((user.attributes["askchief_invite_company"])!"")?trim>
 <#assign onlyPassword = (requiredActions?? && requiredActions?size == 1 && requiredActions[0] == "UPDATE_PASSWORD")>
 <#assign isInvite = (inviteCompany?has_content && onlyPassword)>
+<#assign isMember = (isInvite && ((user.attributes["askchief_invite_role"])!"")?trim == "member")>
+<#assign invitedBy = ((user.attributes["askchief_invited_by"])!"")?trim>
 <#assign firstName = ((user.firstName)!"")?trim>
 <#assign expiry = linkExpirationFormatter(linkExpiration)>
 <#assign logoUrl = ((properties.askchiefEmailLogoUrl)!"")?trim>
-<#if isInvite>
+<#if isMember>
+  <#assign preheader = invitedBy?has_content?then(msg("askchiefMemberPreheader", inviteCompany, invitedBy), msg("askchiefMemberPreheaderNoName", inviteCompany))>
+  <#assign heading = msg("askchiefInviteHeading")>
+  <#assign button = msg("askchiefActionsButtonPassword")>
+<#elseif isInvite>
   <#assign preheader = msg("askchiefInvitePreheader", inviteCompany)>
   <#assign heading = msg("askchiefInviteHeading")>
   <#assign button = msg("askchiefActionsButtonPassword")>
@@ -70,16 +80,16 @@
             <h1 style="margin:0 0 20px 0;font-family:${font};font-size:22px;line-height:28px;font-weight:bold;color:#1a1a1a;">${heading}</h1>
             <p style="${pStyle}"><#if firstName?has_content>${msg("askchiefActionsGreeting", firstName)}<#else>${msg("askchiefActionsGreetingNoName")}</#if></p>
             <#if isInvite>
-            <p style="${pStyle}">${msg("askchiefInviteIntro", inviteCompany)}</p>
+            <p style="${pStyle}"><#if isMember><#if invitedBy?has_content>${msg("askchiefMemberIntro", inviteCompany, invitedBy)}<#else>${msg("askchiefMemberIntroNoName", inviteCompany)}</#if><#else>${msg("askchiefInviteIntro", inviteCompany)}</#if></p>
             <p style="margin:0 0 8px 0;font-family:${font};font-size:16px;line-height:24px;font-weight:bold;color:#1a1a1a;">${msg("askchiefInviteNextTitle")}</p>
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
               <tr>
                 <td valign="top" style="padding:0 8px 8px 0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;">1.</td>
-                <td valign="top" style="padding:0 0 8px 0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;">${msg("askchiefInviteNextStep1")}</td>
+                <td valign="top" style="padding:0 0 8px 0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;"><#if isMember>${msg("askchiefMemberNextStep1")}<#else>${msg("askchiefInviteNextStep1")}</#if></td>
               </tr>
               <tr>
                 <td valign="top" style="padding:0 8px 0 0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;">2.</td>
-                <td valign="top" style="padding:0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;">${msg("askchiefInviteNextStep2")}</td>
+                <td valign="top" style="padding:0;font-family:${font};font-size:16px;line-height:24px;color:#1a1a1a;"><#if isMember>${msg("askchiefMemberNextStep2")}<#else>${msg("askchiefInviteNextStep2")}</#if></td>
               </tr>
             </table>
             <#elseif onlyPassword>
